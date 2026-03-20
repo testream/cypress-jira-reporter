@@ -1,0 +1,14 @@
+{
+  "name": "cypress-jira-reporter",
+  "version": "1.0.0",
+  "description": "Example Cypress E2E project integrated with Testream reporter for Jira",
+  "scripts": {
+    "test": "cypress run"
+  },
+  "devDependencies": {
+    "@testream/cypress-reporter": "latest",
+    "cypress": "^13.0.0",
+    "dotenv": "^16.0.0",
+    "typescript": "^5.0.0"
+  }
+}

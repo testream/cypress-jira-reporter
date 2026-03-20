@@ -1,0 +1,28 @@
+name: Example Cypress CI Workflow with Testream Reporter for Jira
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: cypress-tests
+  cancel-in-progress: true
+
+jobs:
+  test:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Cypress tests
+        uses: cypress-io/github-action@v6
+        env:
+          # Add these secrets in: Settings -> Secrets and variables -> Actions -> New repository secret.
+          TESTREAM_API_KEY: ${{ secrets.TESTREAM_API_KEY }}
+          TESTREAM_PROJECT_KEY: ${{ secrets.TESTREAM_PROJECT_KEY }}
+          # Pass the commit SHA as the app version so each run is traceable in Testream.
+          TESTREAM_APP_VERSION: ${{ github.sha }}
+          TEST_ENV: ci
