@@ -20,9 +20,8 @@ jobs:
       - name: Run Cypress tests
         uses: cypress-io/github-action@v6
         env:
-          # Add these secrets in: Settings -> Secrets and variables -> Actions -> New repository secret.
+          # Add this secret in: Settings -> Secrets and variables -> Actions -> New repository secret.
           TESTREAM_API_KEY: ${{ secrets.TESTREAM_API_KEY }}
-          TESTREAM_PROJECT_KEY: ${{ secrets.TESTREAM_PROJECT_KEY }}
           # Pass the commit SHA as the app version so each run is traceable in Testream.
           TESTREAM_APP_VERSION: ${{ github.sha }}
           TEST_ENV: ci

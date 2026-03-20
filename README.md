@@ -79,7 +79,6 @@ The workflow at `.github/workflows/cypress.yml` runs all tests on every push and
 | Name | Value |
 |---|---|
 | `TESTREAM_API_KEY` | your Testream API key |
-| `TESTREAM_PROJECT_KEY` | your Testream project key |
 
 ## Viewing results in Jira
 

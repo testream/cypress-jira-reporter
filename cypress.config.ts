@@ -23,16 +23,10 @@ export default defineConfig({
           // API Configuration
           // Store TESTREAM_API_KEY in .env locally and in GitHub Actions Secrets for CI.
           apiKey,
-          // Your Testream project key — find it in your Testream project settings.
-          projectKey: process.env.TESTREAM_PROJECT_KEY ?? '',
 
           // Upload Configuration
           uploadEnabled,
           failOnUploadError: false,
-
-          // Output Configuration
-          outputDir: 'ctrf',
-          outputFile: 'ctrf-report.json',
 
           // Report Options
           // screenshot: true enables uploading failure screenshots to Testream.
