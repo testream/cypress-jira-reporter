@@ -1,94 +1,165 @@
-# Cypress Reporter for Jira Teams using Testream
+# Cypress Jira Reporter: Send Cypress Test Results to Jira with Testream
 
-This repository demonstrates how to integrate [Cypress](https://cypress.io) E2E tests with [Testream](https://testream.app) so that test results and failure screenshots are automatically uploaded to your Jira workspace after every CI run.
+This repository is a practical **Cypress + Jira integration example** using [`@testream/cypress-reporter`](https://docs.testream.app/reporters/cypress). It shows how to upload Cypress E2E results and failure screenshots from local runs and GitHub Actions into Jira through Testream.
+
+If you are searching for **"Cypress Jira reporter"**, **"Cypress GitHub Actions Jira integration"**, or **"send Cypress test results to Jira"**, this repo is the implementation template.
+
+## Why this example is useful
+
+- **CI-ready**: Includes a working GitHub Actions workflow with `cypress-io/github-action`.
+- **Failure artifacts in Jira**: Captures screenshots on failed tests and uploads them.
+- **Safe onboarding**: Upload is enabled only when `TESTREAM_API_KEY` exists.
+- **Real debugging flow**: Intentional failing tests show how triage looks in Testream/Jira.
 
 ## What is Testream?
 
-[Testream](https://testream.app) is a test reporting tool for Jira teams. It imports CI/CD test results from native reporters (Vitest, Playwright, Jest, Cypress, .NET, and others), giving your team failure inspection, trends, and release visibility directly inside Jira — without manual test case management.
+[Testream](https://testream.app) is an automated test management and reporting platform for Jira teams. It ingests test results from frameworks like Cypress, Playwright, Jest, and Vitest, then provides failure analysis, trends, and release visibility inside Jira.
 
-Once configured, every Cypress run streams structured results to Testream. Failed tests appear in Jira with the full error message and the screenshot taken at the moment of failure attached, so triage starts with complete context.
+If this sample repository is not the framework you need, browse all native reporters in the Testream docs: <https://docs.testream.app/>.
+
+### Watch Testream in action
+
+Click to see how Testream turns raw CI test results into actionable Jira insights (failures, trends, and release visibility):  
+[![Watch the video](https://img.youtube.com/vi/5sDao2Q8k1k/maxresdefault.jpg)](https://www.youtube.com/watch?v=5sDao2Q8k1k)
+
+Install the **[Testream Automated Test Management and Reporting for Jira](https://marketplace.atlassian.com/apps/3048460704/testream-automated-test-management-and-reporting-for-jira)** app in your Jira workspace to view uploaded runs.
 
 ## Project structure
 
-```
+```text
 cypress/
   e2e/
-    navigation.cy.ts   — page navigation tests (passing + 1 intentional failure)
-    actions.cy.ts      — form interaction tests (passing + 1 intentional failure)
-    assertions.cy.ts   — DOM assertion tests (passing + 1 intentional failure)
+    navigation.cy.ts   - Navigation tests (passing + 1 intentional failure)
+    actions.cy.ts      - Form interaction tests (passing + 1 intentional failure)
+    assertions.cy.ts   - DOM assertion tests (passing + 1 intentional failure)
   support/
-    commands.ts        — custom Cypress commands
-    e2e.ts             — support entry point
+    commands.ts        - Custom Cypress commands
+    e2e.ts             - Support entry point
 cypress.config.ts
 .github/workflows/cypress.yml
 .env.example
 ```
 
-The three intentionally failing tests exist so you can see exactly what a failed E2E test looks like inside Testream and Jira — with the error diff, full error message, and the failure screenshot surfaced in the dashboard.
+The intentional failures exist so you can verify how errors and screenshots appear in Jira.
 
-## Getting started
+## Quick start: Cypress to Jira reporting
 
-### 1. Install Testream for Jira
+### 1. Create your Testream project and API key
 
-Install the **[Testream for Jira](https://marketplace.atlassian.com/apps/3048460704/testream-for-jira)** app from the Atlassian Marketplace into your Jira workspace. This is what surfaces test results, failure artifacts, trends, and dashboards inside Jira.
+1. Sign in at [testream.app](https://testream.app).
+2. Create a project.
+3. Copy your API key.
 
-### 2. Create a Testream project
-
-1. Sign in at [testream.app](https://testream.app) (free plan available).
-2. Create a project and copy your API key.
-
-### 3. Install dependencies
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-> Requires [Node.js](https://nodejs.org) 18 or later.
+Requires Node.js 18+.
 
-### 4. Configure your API key
+### 3. Configure environment variables
 
 ```bash
 cp .env.example .env
-# then set TESTREAM_API_KEY=<your key> in .env
 ```
 
-### 5. Run the tests
+Set at least:
+
+```bash
+TESTREAM_API_KEY=<your key>
+```
+
+### 4. Run Cypress tests
 
 ```bash
 npm test
 ```
 
-Results are uploaded to Testream automatically when `TESTREAM_API_KEY` is present. Without a key, tests still run locally — no upload occurs.
+When `TESTREAM_API_KEY` is present, results upload automatically. Without it, tests still run locally and no upload happens.
 
-## Testream reporter configuration
+## Reporter configuration (`cypress.config.ts`)
 
-The reporter is configured in `cypress.config.ts` inside the `setupNodeEvents` hook. Key points:
+The Testream reporter is initialized inside `setupNodeEvents`. Key behavior:
 
-- `uploadEnabled` is automatically set to `false` when no API key is present. The reporter itself is only instantiated when a key exists — so tests still run cleanly without a Testream account.
-- `screenshot: true` combined with `screenshotOnRunFailure: true` ensures failure screenshots are captured and uploaded to Testream, where they appear alongside the error in the Jira result.
-- `commitSha`, `repositoryUrl`, `branchName`, `buildNumber`, and `buildUrl` are **auto-detected** by the reporter in CI environments — no manual wiring needed.
+- `uploadEnabled` is derived from API key presence.
+- Reporter is only created when a key exists.
+- `screenshotOnRunFailure: true` and reporter `screenshot: true` attach failure screenshots.
+- `failOnUploadError` is currently `false` in this example (non-blocking upload behavior).
+- CI metadata (`commitSha`, `repositoryUrl`, `branchName`, `buildNumber`, `buildUrl`) is auto-detected.
 
-See the [Testream Cypress reporter docs](https://docs.testream.app/reporters/cypress) for the full list of configuration options.
+Reporter docs: <https://docs.testream.app/reporters/cypress>
 
-## CI with GitHub Actions
+## GitHub Actions setup
 
-The workflow at `.github/workflows/cypress.yml` runs all tests on every push and pull request using the official `cypress-io/github-action`. The only secret you need to add is your Testream API key:
+The workflow at `.github/workflows/cypress.yml` runs on push, pull request, and manual dispatch.
 
-**Settings → Secrets and variables → Actions → New repository secret**
+Add this repository secret:
+
+**Settings -> Secrets and variables -> Actions -> New repository secret**
 
 | Name | Value |
 |---|---|
-| `TESTREAM_API_KEY` | your Testream API key |
+| `TESTREAM_API_KEY` | Your Testream API key |
 
-## Viewing results in Jira
+Workflow env examples already wired:
 
-Once tests are uploaded, open your Testream project and connect it to your Jira workspace. With the **[Testream for Jira](https://marketplace.atlassian.com/apps/3048460704/testream-for-jira)** app installed you get:
+| Variable | Example |
+|---|---|
+| `TESTREAM_APP_VERSION` | `${{ github.sha }}` |
+| `TEST_ENV` | `ci` |
 
-- **Dashboard** — pass rates, failure counts, flaky test detection, and execution summaries at a glance
-- **Failure Insights** — inspect failed tests with the full error, stack trace, and screenshot captured at failure time
-- **Trends & Analytics** — pass/fail trends, duration patterns, and suite growth over custom date ranges
-- **Test Suite Changes** — see which tests were added or removed between runs
-- **Release Visibility** — link test runs to Jira releases to track quality before shipping
-- **Jira Issues** — create issues directly from any failed test with failure context pre-filled
+## How Cypress results appear in Jira
 
-See the [Testream Cypress reporter docs](https://docs.testream.app/reporters/cypress) for the full list of configuration options.
+After connecting your Testream project to Jira, you get:
+
+- Dashboard views for pass/fail health
+- Failed test details with stack traces and screenshots
+- Trend analytics across runs
+- Jira issue creation from failures with context included
+
+## Troubleshooting
+
+### Uploads not showing from local runs
+
+- Ensure `TESTREAM_API_KEY` is set in `.env`.
+- Restart your terminal session if env values were changed.
+
+### Uploads not showing from GitHub Actions
+
+- Confirm `TESTREAM_API_KEY` exists in repository secrets.
+- For fork PRs, check whether secrets are available to the workflow.
+
+### Screenshots missing in Testream/Jira
+
+- Keep `screenshotOnRunFailure: true` in Cypress config.
+- Keep reporter option `screenshot: true` enabled.
+
+## FAQ
+
+### Is this production-ready?
+
+It is an example designed to be copied and adapted. The CI and reporter wiring are production-oriented.
+
+### Why include failing tests?
+
+They demonstrate real failure triage in Jira, including screenshot artifacts.
+
+### Can I run Cypress without Testream?
+
+Yes. The test suite runs normally without `TESTREAM_API_KEY`; upload is skipped.
+
+## Cypress Jira reporting alternatives (quick view)
+
+| Approach | Benefit | Tradeoff |
+|---|---|---|
+| Raw test artifacts only | Simple setup | Limited Jira-native analytics |
+| Custom upload scripts | Flexible | More maintenance and error handling |
+| Testream Cypress reporter (this repo) | Native integration + screenshots + Jira workflow | Requires Testream setup |
+
+## Related links
+
+- Testream app: <https://testream.app>
+- Testream Automated Test Management and Reporting for Jira: <https://marketplace.atlassian.com/apps/3048460704/testream-automated-test-management-and-reporting-for-jira>
+- Cypress reporter docs: <https://docs.testream.app/reporters/cypress>
+- Cypress docs: <https://docs.cypress.io>
